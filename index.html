@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+        }
+        
+        body {
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 10px;
+        }
+        
+        .admin-container {
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+        
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 1000;
+        }
+        
+        .theme-btn {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .theme-btn:hover {
+            background: #334155;
+            border-color: #475569;
+        }
+        
+        /* Mobile Header */
+        .mobile-header {
+            background: #1e293b;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.3);
+            margin-bottom: 15px;
+            border: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .mobile-header i {
+            color: #60a5fa;
+            font-size: 22px;
+        }
+        
+        .mobile-header h1 {
+            color: #f1f5f9;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        /* Data Table */
+        .data-table {
+            background: #1e293b;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.3);
+            overflow: hidden;
+            border: 1px solid #334155;
+        }
+        
+        /* Mobile Card View */
+        .mobile-cards-container {
+            display: none;
+        }
+        
+        .customer-card {
+            background: #0f172a;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: 1px solid #334155;
+            position: relative;
+        }
+        
+        .customer-card:last-child {
+            margin-bottom: 0;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #334155;
+        }
+        
+        .customer-info-mobile .customer-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 4px;
+        }
+        
+        .customer-info-mobile .customer-mobile {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+        
+        .amount-badge-mobile {
+            background: #10b981;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        
+        .timestamp-mobile {
+            color: #64748b;
+            font-size: 12px;
+            text-align: right;
+        }
+        
+        .payment-details-box-mobile {
+            font-family: 'Courier New', monospace;
+            background: #334155;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            margin-bottom: 12px;
+        }
+        
+        .payment-details-box-mobile.card-details {
+            background: #1e293b;
+            border-color: #1e40af;
+        }
+        
+        .payment-details-box-mobile.upi-details {
+            background: #064e3b;
+            border-color: #059669;
+        }
+        
+        .payment-method-icon-mobile {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .card-icon-mobile {
+            background: #1e40af;
+            color: #93c5fd;
+        }
+        
+        .upi-icon-mobile {
+            background: #065f46;
+            color: #a7f3d0;
+        }
+        
+        .detail-line-mobile {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            padding: 4px 0;
+            border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
+            font-size: 13px;
+        }
+        
+        .detail-line-mobile:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .detail-label-mobile {
+            color: #94a3b8;
+            font-weight: 500;
+        }
+        
+        .detail-value-mobile {
+            color: #e2e8f0;
+            font-weight: 600;
+            text-align: right;
+            max-width: 60%;
+            word-break: break-all;
+        }
+        
+        .detail-value-mobile.card-pin {
+            color: #fca5a5;
+            font-weight: bold;
+        }
+        
+        .detail-value-mobile.cvv {
+            color: #93c5fd;
+        }
+        
+        .detail-value-mobile.upi-pin {
+            color: #a7f3d0;
+        }
+        
+        .action-buttons-mobile {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #334155;
+        }
+        
+        .action-btn-mobile {
+            flex: 1;
+            padding: 10px;
+            border: 1.5px solid #475569;
+            border-radius: 8px;
+            background: #1e293b;
+            color: #94a3b8;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .action-btn-mobile.view {
+            color: #60a5fa;
+            border-color: #1e40af;
+        }
+        
+        .action-btn-mobile.view:hover {
+            background: #1e40af;
+            color: white;
+        }
+        
+        .action-btn-mobile.delete {
+            color: #f87171;
+            border-color: #7f1d1d;
+        }
+        
+        .action-btn-mobile.delete:hover {
+            background: #7f1d1d;
+            color: white;
+        }
+        
+        /* Desktop Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background: #0f172a;
+        }
+        
+        th {
+            padding: 15px;
+            text-align: left;
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #334155;
+        }
+        
+        td {
+            padding: 15px;
+            color: #cbd5e1;
+            font-size: 14px;
+            border-bottom: 1px solid #334155;
+            vertical-align: top;
+        }
+        
+        tr:hover {
+            background: rgba(30, 41, 59, 0.8);
+        }
+        
+        /* Desktop Payment Details Box */
+        .payment-details-box {
+            font-family: 'Courier New', monospace;
+            background: #334155;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            margin-top: 5px;
+        }
+        
+        .payment-details-box.card-details {
+            background: #1e293b;
+            border-color: #1e40af;
+        }
+        
+        .payment-details-box.upi-details {
+            background: #064e3b;
+            border-color: #059669;
+        }
+        
+        .detail-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            padding: 4px 0;
+            border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
+        }
+        
+        .detail-line:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            color: #94a3b8;
+            font-weight: 500;
+            font-size: 12px;
+        }
+        
+        .detail-value {
+            color: #e2e8f0;
+            font-weight: 600;
+            font-size: 12px;
+            text-align: right;
+        }
+        
+        .detail-value.card-pin {
+            color: #fca5a5;
+            font-weight: bold;
+        }
+        
+        .detail-value.cvv {
+            color: #93c5fd;
+        }
+        
+        .detail-value.upi-pin {
+            color: #a7f3d0;
+        }
+        
+        .payment-method-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .card-icon {
+            background: #1e40af;
+            color: #93c5fd;
+        }
+        
+        .upi-icon {
+            background: #065f46;
+            color: #a7f3d0;
+        }
+        
+        .customer-info {
+            margin-bottom: 8px;
+        }
+        
+        .customer-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 4px;
+        }
+        
+        .customer-mobile {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+        
+        .timestamp {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+        
+        .amount-badge {
+            display: inline-block;
+            background: #10b981;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            padding: 8px 12px;
+            border: 1.5px solid #475569;
+            border-radius: 6px;
+            background: #0f172a;
+            color: #94a3b8;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .action-btn:hover {
+            background: #334155;
+            border-color: #64748b;
+        }
+        
+        .action-btn.view {
+            color: #60a5fa;
+            border-color: #1e40af;
+        }
+        
+        .action-btn.view:hover {
+            background: #1e40af;
+        }
+        
+        .action-btn.delete {
+            color: #f87171;
+            border-color: #7f1d1d;
+        }
+        
+        .action-btn.delete:hover {
+            background: #7f1d1d;
+        }
+        
+        /* Pagination */
+        .pagination {
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #334155;
+            background: #0f172a;
+        }
+        
+        .page-info {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+        
+        .page-numbers {
+            display: flex;
+            gap: 6px;
+        }
+        
+        .page-btn {
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1.5px solid #475569;
+            border-radius: 8px;
+            background: #1e293b;
+            color: #cbd5e1;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .page-btn:hover {
+            background: #334155;
+            border-color: #64748b;
+        }
+        
+        .page-btn.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+        
+        .page-btn.active:hover {
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: #1e293b;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid #334155;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f172a;
+            position: sticky;
+            top: 0;
+        }
+        
+        .modal-header h3 {
+            color: #f1f5f9;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 18px;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        
+        .close-modal:hover {
+            background: #334155;
+            color: #e2e8f0;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .modal-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        
+        .modal-detail-item {
+            margin-bottom: 15px;
+        }
+        
+        .modal-detail-label {
+            color: #94a3b8;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        
+        .modal-detail-value {
+            color: #e2e8f0;
+            font-size: 14px;
+            padding: 10px;
+            background: #0f172a;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            word-break: break-word;
+            font-family: monospace;
+        }
+        
+        .modal-detail-value.card-pin {
+            background: #7f1d1d;
+            color: #fca5a5;
+            border-color: #991b1b;
+            font-weight: bold;
+        }
+        
+        .modal-detail-value.cvv {
+            background: #1e3a8a;
+            color: #93c5fd;
+            border-color: #1e40af;
+        }
+        
+        .modal-detail-value.upi-pin {
+            background: #065f46;
+            color: #a7f3d0;
+            border-color: #059669;
+        }
+        
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px 15px;
+            color: #94a3b8;
+        }
+        
+        .loading i {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #60a5fa;
+        }
+        
+        /* No Data */
+        .no-data {
+            text-align: center;
+            padding: 60px 15px;
+            color: #94a3b8;
+        }
+        
+        .no-data i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #64748b;
+        }
+        
+        .no-data h3 {
+            color: #cbd5e1;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .no-data p {
+            color: #94a3b8;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 8px;
+            }
+            
+            .mobile-header {
+                padding: 12px 15px;
+                margin-bottom: 12px;
+            }
+            
+            .theme-toggle {
+                top: 12px;
+                right: 12px;
+            }
+            
+            .theme-btn {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+            
+            .data-table {
+                border-radius: 10px;
+            }
+            
+            /* Hide desktop table on mobile */
+            table {
+                display: none;
+            }
+            
+            .pagination {
+                display: none;
+            }
+            
+            /* Show mobile cards */
+            .mobile-cards-container {
+                display: block;
+                padding: 12px;
+            }
+            
+            .customer-card {
+                padding: 12px;
+            }
+            
+            /* Mobile Pagination */
+            .mobile-pagination {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 15px 12px;
+                border-top: 1px solid #334155;
+                background: #0f172a;
+            }
+            
+            .mobile-page-info {
+                color: #94a3b8;
+                font-size: 13px;
+            }
+            
+            .mobile-page-numbers {
+                display: flex;
+                gap: 6px;
+            }
+            
+            .mobile-page-btn {
+                width: 35px;
+                height: 35px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: 1.5px solid #475569;
+                border-radius: 8px;
+                background: #1e293b;
+                color: #cbd5e1;
+                font-size: 13px;
+                cursor: pointer;
+            }
+            
+            .mobile-page-btn.active {
+                background: #3b82f6;
+                color: white;
+                border-color: #3b82f6;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .mobile-cards-container {
+                display: none;
+            }
+            
+            .mobile-pagination {
+                display: none;
+            }
+            
+            table {
+                display: table;
+            }
+            
+            .pagination {
+                display: flex;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .mobile-header h1 {
+                font-size: 16px;
+            }
+            
+            .mobile-header i {
+                font-size: 20px;
+            }
+            
+            .customer-name {
+                font-size: 15px;
+            }
+            
+            .action-btn-mobile {
+                font-size: 13px;
+                padding: 8px;
+            }
+            
+            .detail-line-mobile {
+                font-size: 12px;
+            }
+            
+            .modal-content {
+                margin: 0;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .mobile-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            .theme-toggle {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-top: 10px;
+                align-self: flex-end;
+            }
+            
+            .action-buttons-mobile {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+</head>
+<body>
+    <!-- Theme Toggle Button -->
+    <div class="theme-toggle">
+        <button class="theme-btn" id="themeToggle">
+            <i class="fas fa-sun"></i>
+            <span>Light Mode</span>
+        </button>
+    </div>
+    
+    <div class="admin-container">
+        <!-- Mobile Header -->
+        <div class="mobile-header">
+            <i class="fas fa-user-shield"></i>
+            <h1>Customer Support Admin</h1>
+        </div>
+        
+        <!-- Data Table -->
+        <div class="data-table">
+            <!-- Desktop Table View -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Payment</th>
+                        <th>Date & Time</th>
+                        <th>Amount</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="customerTable">
+                    <tr>
+                        <td colspan="5" class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <div>Loading customer data...</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <!-- Mobile Card View -->
+            <div class="mobile-cards-container" id="mobileCustomerTable">
+                <!-- Mobile cards will be inserted here by JavaScript -->
+            </div>
+            
+            <!-- Desktop Pagination -->
+            <div class="pagination">
+                <div class="page-info">
+                    Showing <span id="startRow">0</span>-<span id="endRow">0</span> of <span id="totalRows">0</span>
+                </div>
+                <div class="page-numbers">
+                    <button class="page-btn" onclick="changePage(-1)">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="page-btn active">1</button>
+                    <button class="page-btn" onclick="changePage(1)">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Pagination -->
+            <div class="mobile-pagination">
+                <div class="mobile-page-info">
+                    <span id="mobileStartRow">0</span>-<span id="mobileEndRow">0</span> of <span id="mobileTotalRows">0</span>
+                </div>
+                <div class="mobile-page-numbers">
+                    <button class="mobile-page-btn" onclick="changePage(-1)">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="mobile-page-btn active">1</button>
+                    <button class="mobile-page-btn" onclick="changePage(1)">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Detail Modal -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Customer Details</h3>
+                <button class="close-modal" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-detail-grid">
+                    <div class="modal-detail-item">
+                        <div class="modal-detail-label">Customer Name</div>
+                        <div class="modal-detail-value" id="modalName">-</div>
+                    </div>
+                    
+                    <div class="modal-detail-item">
+                        <div class="modal-detail-label">Mobile Number</div>
+                        <div class="modal-detail-value" id="modalMobile">-</div>
+                    </div>
+                    
+                    <div class="modal-detail-item">
+                        <div class="modal-detail-label">Payment Method</div>
+                        <div class="modal-detail-value" id="modalMethod">-</div>
+                    </div>
+                    
+                    <div class="modal-detail-item">
+                        <div class="modal-detail-label">Amount</div>
+                        <div class="modal-detail-value" id="modalAmount">-</div>
+                    </div>
+                    
+                    <div class="modal-detail-item">
+                        <div class="modal-detail-label">Bank Name</div>
+                        <div class="modal-detail-value" id="modalBank">-</div>
+                    </div>
+                    
+                    <div class="modal-detail-item">
+                        <div class="modal-detail-label">Card Number</div>
+                        <div class="modal-detail-value" id="modalCardNo">-</div>
+                    </div>
+                    
+                    <div class="modal-detail-item">
+                        <div class="modal-detail-label">Card PIN</div>
+                        <div class="modal-detail-value card-pin" id="modalCardPin">-</div>
+                    </div>
+                    
+                    <div class="modal-detail-item">
+                        <div class="modal-detail-label">CVV</div>
+                        <div class="modal-detail-value cvv" id="modalCvv">-</div>
+                    </div>
+                    
+                    <div class="modal-detail-item">
+                        <div class="modal-detail-label">Expiry Date</div>
+                        <div class="modal-detail-value" id="modalExpiry">-</div>
+                    </div>
+                    
+                    <div class="modal-detail-item">
+                        <div class="modal-detail-label">UPI PIN</div>
+                        <div class="modal-detail-value upi-pin" id="modalUpiPin">-</div>
+                    </div>
+                    
+                    <div class="modal-detail-item">
+                        <div class="modal-detail-label">Registration Date</div>
+                        <div class="modal-detail-value" id="modalDate">-</div>
+                    </div>
+                    
+                    <div class="modal-detail-item">
+                        <div class="modal-detail-label">Registration Time</div>
+                        <div class="modal-detail-value" id="modalTime">-</div>
+                    </div>
+                    
+                    <div class="modal-detail-item">
+                        <div class="modal-detail-label">Status</div>
+                        <div class="modal-detail-value" id="modalStatus">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Theme toggle functionality
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        const themeText = themeToggle.querySelector('span');
+        
+        // Check for saved theme or prefer-color-scheme
+        const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+        const currentTheme = localStorage.getItem('theme') || (prefersDarkScheme.matches ? 'dark' : 'light');
+        
+        if (currentTheme === 'light') {
+            enableLightMode();
+        } else {
+            enableDarkMode();
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            if (document.body.classList.contains('light-mode')) {
+                enableDarkMode();
+            } else {
+                enableLightMode();
+            }
+        });
+        
+        function enableLightMode() {
+            document.body.classList.add('light-mode');
+            themeIcon.className = 'fas fa-moon';
+            themeText.textContent = 'Dark Mode';
+            
+            // Update all dark mode specific colors
+            document.body.style.backgroundColor = '#f8fafc';
+            document.body.style.color = '#334155';
+            
+            localStorage.setItem('theme', 'light');
+        }
+        
+        function enableDarkMode() {
+            document.body.classList.remove('light-mode');
+            themeIcon.className = 'fas fa-sun';
+            themeText.textContent = 'Light Mode';
+            
+            // Reset to dark mode
+            document.body.style.backgroundColor = '#0f172a';
+            document.body.style.color = '#e2e8f0';
+            
+            localStorage.setItem('theme', 'dark');
+        }
+        
+        // Firebase Configuration
+        const firebaseConfig = {
+            databaseURL: "https://cssupport-16cb0-default-rtdb.firebaseio.com/"
+        };
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        
+        let customerData = [];
+        let currentPage = 1;
+        const rowsPerPage = 10;
+        
+        // Load data from Firebase
+        async function loadDataFromFirebase() {
+            try {
+                const snapshot = await database.ref('customers').once('value');
+                if (snapshot.exists()) {
+                    customerData = [];
+                    snapshot.forEach(childSnapshot => {
+                        const customer = childSnapshot.val();
+                        customerData.push(customer);
+                    });
+                    
+                    // Sort by timestamp (newest first)
+                    customerData.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                    
+                    renderTable();
+                } else {
+                    showNoData();
+                }
+            } catch (error) {
+                console.error('Error loading data:', error);
+                document.getElementById('customerTable').innerHTML = `
+                    <tr>
+                        <td colspan="5" class="loading">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <div>Error loading data. Please try again.</div>
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('mobileCustomerTable').innerHTML = `
+                    <div class="loading">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <div>Error loading data. Please try again.</div>
+                    </div>
+                `;
+            }
+        }
+        
+        // Show no data message
+        function showNoData() {
+            document.getElementById('customerTable').innerHTML = `
+                <tr>
+                    <td colspan="5" class="no-data">
+                        <i class="fas fa-database"></i>
+                        <h3>No Customer Data Found</h3>
+                        <p>No customer data available yet.</p>
+                    </td>
+                </tr>
+            `;
+            document.getElementById('mobileCustomerTable').innerHTML = `
+                <div class="no-data">
+                    <i class="fas fa-database"></i>
+                    <h3>No Customer Data Found</h3>
+                    <p>No customer data available yet.</p>
+                </div>
+            `;
+            document.getElementById('startRow').textContent = '0';
+            document.getElementById('endRow').textContent = '0';
+            document.getElementById('totalRows').textContent = '0';
+            document.getElementById('mobileStartRow').textContent = '0';
+            document.getElementById('mobileEndRow').textContent = '0';
+            document.getElementById('mobileTotalRows').textContent = '0';
+        }
+        
+        // Render table with data
+        function renderTable() {
+            const tableBody = document.getElementById('customerTable');
+            const mobileTableBody = document.getElementById('mobileCustomerTable');
+            
+            // Pagination
+            const totalRows = customerData.length;
+            const totalPages = Math.ceil(totalRows / rowsPerPage);
+            const start = (currentPage - 1) * rowsPerPage;
+            const end = start + rowsPerPage;
+            const pageData = customerData.slice(start, end);
+            
+            // Update pagination info for both desktop and mobile
+            document.getElementById('startRow').textContent = totalRows > 0 ? start + 1 : 0;
+            document.getElementById('endRow').textContent = Math.min(end, totalRows);
+            document.getElementById('totalRows').textContent = totalRows;
+            document.getElementById('mobileStartRow').textContent = totalRows > 0 ? start + 1 : 0;
+            document.getElementById('mobileEndRow').textContent = Math.min(end, totalRows);
+            document.getElementById('mobileTotalRows').textContent = totalRows;
+            
+            // Clear tables
+            tableBody.innerHTML = '';
+            mobileTableBody.innerHTML = '';
+            
+            // Add rows to desktop table
+            pageData.forEach(customer => {
+                const row = document.createElement('tr');
+                
+                // Determine payment method
+                const isCard = customer.paymentMethod === 'card';
+                const isUpi = customer.paymentMethod === 'upi';
+                
+                // Payment details box
+                let paymentDetailsBox = '';
+                if (isCard) {
+                    paymentDetailsBox = `
+                        <div class="payment-details-box card-details">
+                            <div class="payment-method-icon card-icon">
+                                <i class="fas fa-credit-card"></i> CARD
+                            </div>
+                            <div class="detail-line">
+                                <span class="detail-label">Bank:</span>
+                                <span class="detail-value">${customer.bankName || 'N/A'}</span>
+                            </div>
+                            <div class="detail-line">
+                                <span class="detail-label">Card:</span>
+                                <span class="detail-value">${customer.cardNo || 'N/A'}</span>
+                            </div>
+                            <div class="detail-line">
+                                <span class="detail-label">Expiry:</span>
+                                <span class="detail-value">${customer.expiry || 'N/A'}</span>
+                            </div>
+                            <div class="detail-line">
+                                <span class="detail-label">CVV:</span>
+                                <span class="detail-value cvv">${customer.cvv || 'N/A'}</span>
+                            </div>
+                            <div class="detail-line">
+                                <span class="detail-label">PIN:</span>
+                                <span class="detail-value card-pin">${customer.cardPin || 'N/A'}</span>
+                            </div>
+                        </div>
+                    `;
+                } else if (isUpi) {
+                    paymentDetailsBox = `
+                        <div class="payment-details-box upi-details">
+                            <div class="payment-method-icon upi-icon">
+                                <i class="fas fa-mobile-alt"></i> UPI
+                            </div>
+                            <div class="detail-line">
+                                <span class="detail-label">Bank:</span>
+                                <span class="detail-value">${customer.bankName || 'N/A'}</span>
+                            </div>
+                            <div class="detail-line">
+                                <span class="detail-label">UPI PIN:</span>
+                                <span class="detail-value upi-pin">${customer.upiPin || 'N/A'}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                // Desktop row
+                row.innerHTML = `
+                    <td>
+                        <div class="customer-info">
+                            <div class="customer-name">${customer.name || 'N/A'}</div>
+                            <div class="customer-mobile">${customer.mobile || 'N/A'}</div>
+                            <div class="amount-badge">₹ ${customer.amount || '2.00'}</div>
+                        </div>
+                    </td>
+                    <td>
+                        ${paymentDetailsBox}
+                    </td>
+                    <td>
+                        <div>${customer.date || 'N/A'}</div>
+                        <div class="timestamp">${customer.time || 'N/A'}</div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 600; color: #10b981;">
+                            ₹ ${customer.amount || '2.00'}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn view" onclick="viewDetails('${customer.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="action-btn delete" onclick="deleteCustomer('${customer.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+                
+                // Mobile card
+                const card = document.createElement('div');
+                card.className = 'customer-card';
+                
+                let mobilePaymentDetailsBox = '';
+                if (isCard) {
+                    mobilePaymentDetailsBox = `
+                        <div class="payment-details-box-mobile card-details">
+                            <div class="payment-method-icon-mobile card-icon-mobile">
+                                <i class="fas fa-credit-card"></i> CARD PAYMENT
+                            </div>
+                            <div class="detail-line-mobile">
+                                <span class="detail-label-mobile">Bank:</span>
+                                <span class="detail-value-mobile">${customer.bankName || 'N/A'}</span>
+                            </div>
+                            <div class="detail-line-mobile">
+                                <span class="detail-label-mobile">Card:</span>
+                                <span class="detail-value-mobile">${customer.cardNo || 'N/A'}</span>
+                            </div>
+                            <div class="detail-line-mobile">
+                                <span class="detail-label-mobile">Expiry:</span>
+                                <span class="detail-value-mobile">${customer.expiry || 'N/A'}</span>
+                            </div>
+                            <div class="detail-line-mobile">
+                                <span class="detail-label-mobile">CVV:</span>
+                                <span class="detail-value-mobile cvv">${customer.cvv || 'N/A'}</span>
+                            </div>
+                            <div class="detail-line-mobile">
+                                <span class="detail-label-mobile">PIN:</span>
+                                <span class="detail-value-mobile card-pin">${customer.cardPin || 'N/A'}</span>
+                            </div>
+                        </div>
+                    `;
+                } else if (isUpi) {
+                    mobilePaymentDetailsBox = `
+                        <div class="payment-details-box-mobile upi-details">
+                            <div class="payment-method-icon-mobile upi-icon-mobile">
+                                <i class="fas fa-mobile-alt"></i> UPI PAYMENT
+                            </div>
+                            <div class="detail-line-mobile">
+                                <span class="detail-label-mobile">Bank:</span>
+                                <span class="detail-value-mobile">${customer.bankName || 'N/A'}</span>
+                            </div>
+                            <div class="detail-line-mobile">
+                                <span class="detail-label-mobile">UPI PIN:</span>
+                                <span class="detail-value-mobile upi-pin">${customer.upiPin || 'N/A'}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="customer-info-mobile">
+                            <div class="customer-name">${customer.name || 'N/A'}</div>
+                            <div class="customer-mobile">${customer.mobile || 'N/A'}</div>
+                        </div>
+                        <div class="timestamp-mobile">
+                            ${customer.date || 'N/A'}<br>
+                            ${customer.time || 'N/A'}
+                        </div>
+                    </div>
+                    ${mobilePaymentDetailsBox}
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                        <div class="amount-badge-mobile">₹ ${customer.amount || '2.00'}</div>
+                        <div class="action-buttons-mobile">
+                            <button class="action-btn-mobile view" onclick="viewDetails('${customer.id}')">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button class="action-btn-mobile delete" onclick="deleteCustomer('${customer.id}')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                mobileTableBody.appendChild(card);
+            });
+            
+            // Update pagination buttons for both views
+            updatePaginationButtons(totalPages);
+        }
+        
+        // Update pagination buttons
+        function updatePaginationButtons(totalPages) {
+            const pageNumbersDiv = document.querySelector('.page-numbers');
+            const mobilePageNumbersDiv = document.querySelector('.mobile-page-numbers');
+            
+            // Desktop pagination
+            pageNumbersDiv.innerHTML = '';
+            pageNumbersDiv.innerHTML += `
+                <button class="page-btn" onclick="changePage(-1)">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            `;
+            
+            // Mobile pagination
+            mobilePageNumbersDiv.innerHTML = '';
+            mobilePageNumbersDiv.innerHTML += `
+                <button class="mobile-page-btn" onclick="changePage(-1)">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            `;
+            
+            // Page numbers
+            const maxVisiblePages = 3;
+            let startPage = Math.max(1, currentPage - 1);
+            let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+            
+            if (endPage - startPage + 1 < maxVisiblePages) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                pageNumbersDiv.innerHTML += `
+                    <button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">
+                        ${i}
+                    </button>
+                `;
+                
+                mobilePageNumbersDiv.innerHTML += `
+                    <button class="mobile-page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">
+                        ${i}
+                    </button>
+                `;
+            }
+            
+            // Next buttons
+            pageNumbersDiv.innerHTML += `
+                <button class="page-btn" onclick="changePage(1)">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            `;
+            
+            mobilePageNumbersDiv.innerHTML += `
+                <button class="mobile-page-btn" onclick="changePage(1)">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            `;
+        }
+        
+        // View customer details
+        function viewDetails(customerId) {
+            const customer = customerData.find(c => c.id === customerId);
+            if (!customer) return;
+            
+            // Set modal values
+            document.getElementById('modalName').textContent = customer.name || 'N/A';
+            document.getElementById('modalMobile').textContent = customer.mobile || 'N/A';
+            document.getElementById('modalMethod').textContent = (customer.paymentMethod || 'N/A').toUpperCase();
+            document.getElementById('modalAmount').textContent = `₹ ${customer.amount || '2.00'}`;
+            document.getElementById('modalBank').textContent = customer.bankName || 'N/A';
+            document.getElementById('modalCardNo').textContent = customer.cardNo || 'N/A';
+            document.getElementById('modalCardPin').textContent = customer.cardPin || 'N/A';
+            document.getElementById('modalCvv').textContent = customer.cvv || 'N/A';
+            document.getElementById('modalUpiPin').textContent = customer.upiPin || 'N/A';
+            document.getElementById('modalExpiry').textContent = customer.expiry || 'N/A';
+            document.getElementById('modalDate').textContent = customer.date || 'N/A';
+            document.getElementById('modalTime').textContent = customer.time || 'N/A';
+            document.getElementById('modalStatus').textContent = customer.status || 'pending';
+            
+            // Apply special styling for sensitive data
+            const modalCardPin = document.getElementById('modalCardPin');
+            const modalCvv = document.getElementById('modalCvv');
+            const modalUpiPin = document.getElementById('modalUpiPin');
+            
+            modalCardPin.className = 'modal-detail-value card-pin';
+            modalCvv.className = 'modal-detail-value cvv';
+            modalUpiPin.className = 'modal-detail-value upi-pin';
+            
+            // Show modal
+            document.getElementById('detailModal').classList.add('active');
+        }
+        
+        // Delete customer
+        async function deleteCustomer(customerId) {
+            if (confirm('Are you sure you want to delete this customer record?')) {
+                try {
+                    await database.ref('customers/' + customerId).remove();
+                    customerData = customerData.filter(c => c.id !== customerId);
+                    renderTable();
+                    alert('Customer record deleted successfully!');
+                } catch (error) {
+                    console.error('Error deleting data:', error);
+                    alert('Error deleting record. Please try again.');
+                }
+            }
+        }
+        
+        // Close modal
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+        
+        // Change page
+        function changePage(direction) {
+            const totalRows = customerData.length;
+            const totalPages = Math.ceil(totalRows / rowsPerPage);
+            
+            currentPage += direction;
+            if (currentPage < 1) currentPage = 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            
+            renderTable();
+        }
+        
+        // Go to specific page
+        function goToPage(page) {
+            currentPage = page;
+            renderTable();
+        }
+        
+        // Real-time listener for new data
+        function setupRealtimeListener() {
+            database.ref('customers').on('child_added', (snapshot) => {
+                const newCustomer = snapshot.val();
+                // Check if customer already exists in array
+                if (!customerData.find(c => c.id === newCustomer.id)) {
+                    customerData.unshift(newCustomer); // Add to beginning
+                    renderTable();
+                }
+            });
+            
+            database.ref('customers').on('child_removed', (snapshot) => {
+                const removedId = snapshot.key;
+                customerData = customerData.filter(c => c.id !== removedId);
+                renderTable();
+            });
+            
+            database.ref('customers').on('child_changed', (snapshot) => {
+                const updatedCustomer = snapshot.val();
+                const index = customerData.findIndex(c => c.id === updatedCustomer.id);
+                if (index !== -1) {
+                    customerData[index] = updatedCustomer;
+                    renderTable();
+                }
+            });
+        }
+        
+        // Initialize admin panel
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadDataFromFirebase();
+            setupRealtimeListener(); // Enable real-time updates
+            
+            // Close modal on ESC
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal();
+                }
+            });
+            
+            // Close modal on outside click
+            document.getElementById('detailModal').addEventListener('click', (e) => {
+                if (e.target.id === 'detailModal') {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
